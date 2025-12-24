@@ -37,6 +37,7 @@ public class ArrivalsDeparturesDao {
         try (Connection conn = DriverManager.getConnection(DOTENV.get("DB_URL"),
             DOTENV.get("DB_USER"), DOTENV.get("DB_PASSWORD"));
              PreparedStatement ps = conn.prepareStatement(QUERY)) {
+            conn.setReadOnly(true);
 
             ps.setString(1, airportCode);
             ps.setString(2, airportCode);
