@@ -7,25 +7,32 @@ import java.util.List;
 
 public class FlightsTable {
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+    private static final CellStyle HEADER_CELL_STYLE = new CellStyle.Builder()
+        .setPadding(2)
+        .setBorder(true)
+        .setAlignment(TextAlignment.MiddleCenter)
+        .build();
+    private static final CellStyle BODY_CELL_STYLE = new CellStyle.Builder()
+        .setPadding(1)
+        .setBorder(true)
+        .setAlignment(TextAlignment.MiddleCenter)
+        .build();
 
     private FlightsTable() {
     }
 
-    public static String displayTable(List<FlightInfo> flights) {
-        Table.Builder tableBuilder = new Table.Builder();
-
-        TableSection.Builder header = new TableSection.Builder()
-            .addRow(
-                "Время вылета", "Время прибытия",
+    public static String displayTable(List<FlightInfoModel> flights) {
+        TableSection.Builder headerBuilder = new TableSection.Builder()
+            .setCellStyle(HEADER_CELL_STYLE)
+            .addRow("Время вылета", "Время прибытия",
                 "Аэропорт вылета", "Аэропорт прибытия",
                 "Город вылета", "Город прибытия",
-                "Модель самолета", "Статус"
-            );
-        tableBuilder.setHeader(header.build());
+                "Модель самолета", "Статус");
 
-        TableSection.Builder body = new TableSection.Builder();
-        for (FlightInfo f : flights) {
-            body.addRow(
+        TableSection.Builder bodyBuilder = new TableSection.Builder()
+            .setCellStyle(BODY_CELL_STYLE);
+        for (FlightInfoModel f : flights) {
+            bodyBuilder.addRow(
                 f.scheduled_departure().format(TIME_FORMATTER),
                 f.scheduled_arrival().format(TIME_FORMATTER),
                 f.departure_airport(),
@@ -36,13 +43,16 @@ public class FlightsTable {
                 f.status()
             );
         }
-        tableBuilder.setBody(body.build());
 
-        tableBuilder.setTableStyle(new TableStyle.Builder()
-            .setBorder(true)
-            .setBorderStyle(BorderStyle.Solid)
-            .build());
+        Table table = new Table.Builder()
+            .setHeader(headerBuilder.build())
+            .setBody(bodyBuilder.build())
+            .setTableStyle(new TableStyle.Builder()
+                .setBorder(true)
+                .setBorderStyle(BorderStyle.Solid)
+                .build())
+            .build();
 
-        return tableBuilder.build().toString();
+        return table.toString();
     }
 }

@@ -1,0 +1,9 @@
+[versions]
+postgresql = "42.7.8"
+dotenv = "3.2.0"
+picnic = "0.7.0"
+
+[libraries]
+postgresql = { group = "org.postgresql", name = "postgresql", version.ref = "postgresql" }
+dotenv = { group = "io.github.cdimascio", name = "dotenv-java", version.ref = "dotenv" }
+picnic = { group = "com.jakewharton.picnic", name = "picnic", version.ref = "picnic" }

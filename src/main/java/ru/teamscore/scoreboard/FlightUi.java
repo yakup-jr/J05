@@ -14,17 +14,16 @@ public class FlightUi {
 
     public static void main(String[] args) {
         try (Scanner sc = new Scanner(System.in)) {
-            System.out.println("Flights table\nInput airport code:");
+            System.out.println("Таблица полетов\nВведите код аэропорта:");
             String airportCode = sc.nextLine();
 
-            System.out.println("Input date (yyyy-MM-dd):");
+            System.out.println("Введите дату в следующем формате (yyyy-MM-dd):");
             LocalDate date = LocalDate.parse(sc.nextLine(), USER_FORMATTER);
 
-            List<FlightInfo> flights = getFlightsInfo(airportCode, date);
+            List<FlightInfoModel> flights = getFlightsInfo(airportCode, date);
             System.out.println(displayTable(flights));
-
         } catch (Exception e) {
-            System.out.printf("Error: %s%n", e.getMessage());
+            System.out.printf("Ошибка: %s%n", e.getMessage());
         }
     }
 

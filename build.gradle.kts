@@ -1,5 +1,6 @@
 plugins {
     id("java")
+    application
 }
 
 group = "ru.teamscore"
@@ -9,10 +10,16 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    implementation {
+        resolutionStrategy.failOnVersionConflict()
+    }
+}
+
 dependencies {
-    implementation("org.postgresql:postgresql:42.7.8")
-    implementation("io.github.cdimascio:dotenv-java:3.2.0")
-    implementation("com.jakewharton.picnic:picnic:0.7.0")
+    implementation(libs.postgresql)
+    implementation(libs.dotenv)
+    implementation(libs.picnic)
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
