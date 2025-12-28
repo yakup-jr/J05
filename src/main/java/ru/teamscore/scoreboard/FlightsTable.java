@@ -6,7 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class FlightsTable {
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
     private static final CellStyle HEADER_CELL_STYLE = new CellStyle.Builder()
         .setPadding(2)
         .setBorder(true)
@@ -33,12 +33,12 @@ public class FlightsTable {
             .setCellStyle(BODY_CELL_STYLE);
         for (FlightInfoModel f : flights) {
             bodyBuilder.addRow(
-                f.scheduled_departure().format(TIME_FORMATTER),
-                f.scheduled_arrival().format(TIME_FORMATTER),
-                f.departure_airport(),
-                f.arrival_airport(),
-                f.departure_city(),
-                f.arrival_city(),
+                f.scheduledDeparture().format(FORMATTER),
+                f.scheduledArrival().format(FORMATTER),
+                f.departureAirport(),
+                f.arrivalAirport(),
+                f.departureCity(),
+                f.arrivalCity(),
                 f.model(),
                 f.status()
             );
