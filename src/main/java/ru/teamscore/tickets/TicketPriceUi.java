@@ -16,26 +16,30 @@ public class TicketPriceUi {
     public static void main(String[] args) {
         try (Scanner sc = new Scanner(System.in)) {
             System.out.println("Введите номер рейса:");
-            int routeNo = sc.nextInt();
-            sc.nextLine();
+            int routeNo = Integer.parseInt(sc.nextLine());
             System.out.println("Введите класс обслуживания:");
             String fareConditions = sc.nextLine();
             System.out.println("Введите дату:");
             LocalDate date = LocalDate.parse(sc.nextLine(), FORMATTER);
             System.out.println("Введите новую цена за билет: ");
             BigDecimal price = new BigDecimal(sc.nextLine());
+
             List<BigDecimal> totalAmountBeforeUpdate =
                 getTotalAmount(routeNo, fareConditions, date);
-            System.out.println(totalAmountBeforeUpdate.size());
-            System.out.println(totalAmountBeforeUpdate);
+            System.out.printf("""
+                Количество сумм до обновления: %d
+                Суммы до обновления: %s
+                """, totalAmountBeforeUpdate.size(), totalAmountBeforeUpdate);
 
             updatePriceAndTotalAmount(routeNo, fareConditions, date, price);
 
             List<BigDecimal> totalAmountAfterUpdate = getTotalAmount(routeNo, fareConditions, date);
-            System.out.println(totalAmountAfterUpdate.size());
-            System.out.println(totalAmountAfterUpdate);
+            System.out.printf("""
+                Количество сумм после обновления: %d
+                Суммы после обновления: %s
+                """, totalAmountAfterUpdate.size(), totalAmountAfterUpdate);
         } catch (SQLException e) {
-            System.out.printf("SQl error %s", e.getMessage());
+            System.out.printf("Внутренняя ошибка: %s", e.getMessage());
         }
     }
 

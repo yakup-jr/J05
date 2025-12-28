@@ -1,16 +1,15 @@
 package ru.teamscore.tickets;
 
-import io.github.cdimascio.dotenv.Dotenv;
-
 import java.math.BigDecimal;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import static ru.teamscore.shared.ConnectionManager.getConnection;
+
 public class TicketPriceDao {
-    private static final Dotenv DOTENV = Dotenv.load();
-    private static final String GET_TOTAL_AMOUNTS_BY_ROUTE = """
+    private static final String GET_TOTAL_AMOUNT_BY_ROUTE = """
         select b.total_amount
         from bookings.bookings b
         join bookings.tickets t on b.book_ref = t.book_ref
@@ -52,11 +51,14 @@ public class TicketPriceDao {
     private TicketPriceDao() {
     }
 
-    public static void updatePriceAndTotalAmount(int flightId, String fareConditions, LocalDate date,
+    public static void updatePriceAndTotalAmount(int flightId, String fareConditions,
+                                                 LocalDate date,
                                                  BigDecimal price) throws SQLException {
-        try (Connection conn = DriverManager.getConnection(DOTENV.get("DB_URL"),
-            DOTENV.get("DB_USER"), DOTENV.get("DB_PASSWORD"))) {
+        try (Connection conn = getConnection()) {
+            boolean readOnly = conn.isReadOnly();
+            boolean autoCommit = conn.getAutoCommit();
             conn.setAutoCommit(false);
+
             try (PreparedStatement ps1 = conn.prepareStatement(UPDATE_TOTAL_AMOUNT);
                  PreparedStatement ps2 = conn.prepareStatement(UPDATE_PRICE)) {
 
@@ -76,6 +78,9 @@ public class TicketPriceDao {
             } catch (SQLException e) {
                 conn.rollback();
                 throw e;
+            } finally {
+                conn.setReadOnly(readOnly);
+                conn.setAutoCommit(autoCommit);
             }
         }
     }
@@ -83,9 +88,9 @@ public class TicketPriceDao {
     public static List<BigDecimal> getTotalAmount(int flightId, String fareConditions,
                                                   LocalDate date)
         throws SQLException {
-        try (Connection conn = DriverManager.getConnection(DOTENV.get("DB_URL"),
-            DOTENV.get("DB_USER"), DOTENV.get("DB_PASSWORD"));
-             PreparedStatement ps = conn.prepareStatement(GET_TOTAL_AMOUNTS_BY_ROUTE)) {
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(GET_TOTAL_AMOUNT_BY_ROUTE)) {
+            boolean readOnly = conn.isReadOnly();
             conn.setReadOnly(true);
 
             ps.setInt(1, flightId);
@@ -98,6 +103,8 @@ public class TicketPriceDao {
                 while (rs.next()) {
                     totalAmounts.add(rs.getBigDecimal("total_amount"));
                 }
+            } finally {
+                conn.setReadOnly(readOnly);
             }
 
             return totalAmounts;

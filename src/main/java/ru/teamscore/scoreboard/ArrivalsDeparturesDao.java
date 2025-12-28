@@ -1,7 +1,5 @@
 package ru.teamscore.scoreboard;
 
-import io.github.cdimascio.dotenv.Dotenv;
-
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -9,10 +7,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+import static ru.teamscore.shared.ConnectionManager.getConnection;
+
 public class ArrivalsDeparturesDao {
     private static final DateTimeFormatter FORMATTER =
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ssX");
-    private static final Dotenv DOTENV = Dotenv.load();
     private static final String QUERY = """
         select dep_air.city as departure_city, airpor.city as arrival_city,
             r.departure_airport, r.arrival_airport,
@@ -34,9 +33,9 @@ public class ArrivalsDeparturesDao {
         throws SQLException {
         List<FlightInfoModel> flights = new ArrayList<>();
 
-        try (Connection conn = DriverManager.getConnection(DOTENV.get("DB_URL"),
-            DOTENV.get("DB_USER"), DOTENV.get("DB_PASSWORD"));
+        try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(QUERY)) {
+            boolean readOnly = conn.isReadOnly();
             conn.setReadOnly(true);
 
             ps.setString(1, airportCode);
@@ -53,6 +52,8 @@ public class ArrivalsDeparturesDao {
                         rs.getString("departure_city"), rs.getString("arrival_city"),
                         rs.getString("model"), rs.getString("status")));
                 }
+            } finally {
+                conn.setReadOnly(readOnly);
             }
             return flights;
         }

@@ -2,8 +2,11 @@
 postgresql = "42.7.8"
 dotenv = "3.2.0"
 picnic = "0.7.0"
+hikariCP = "7.0.2"
+slf4j = "2.0.17"
 
 [libraries]
 postgresql = { group = "org.postgresql", name = "postgresql", version.ref = "postgresql" }
 dotenv = { group = "io.github.cdimascio", name = "dotenv-java", version.ref = "dotenv" }
 picnic = { group = "com.jakewharton.picnic", name = "picnic", version.ref = "picnic" }
+hikariCP = { group = "com.zaxxer", name = "HikariCP", version.ref = "hikariCP" }
